@@ -782,5 +782,15 @@ let last=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=d
 function boot(s){try{if(s&&s.up){S=fix(s);views[S.ph]?views[S.ph]():views.plan()}else views.title()}catch(e){S=undefined;views.title()}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S||{});hot?.ready?hot.ready(boot):boot(hot?.data);
 </script>
+<script>
+/* عداد فتحات (Firebase): رقم عشوائي للجهاز بس، بدون أي بيانات شخصية. يطلع بصفحة الإحصاءات بروحه. */
+(function(){try{
+ if(!navigator.onLine||location.hostname!=='abubatoul.github.io'||sessionStorage.getItem('nokh-cnt'))return;sessionStorage.setItem('nokh-cnt','1');
+ const B='https://khatmat-quraan-default-rtdb.europe-west1.firebasedatabase.app/khatma/nokhithaStats',now=Date.now(),d=new Date(now+3*3600*1000).toISOString().slice(0,10),inc={'.sv':{increment:1}};
+ let id=localStorage.getItem('nokh-id'),isNew=false;if(!id){id=now.toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('nokh-id',id);isNew=true}
+ const put=(p,v)=>fetch(B+p+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true}).catch(()=>{});
+ setTimeout(()=>{put('/name','النوخذة');put('/total/opens',inc);put('/days/'+d+'/opens',inc);put('/days/'+d+'/dev/'+id,true);put('/devices/'+id+'/last',now);if(isNew){put('/devices/'+id+'/first',now);put('/total/devices',inc)}},4000);
+}catch(e){}})();
+</script>
 </body>
 </html>
