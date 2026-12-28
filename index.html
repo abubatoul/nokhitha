@@ -240,7 +240,7 @@ const FX={
  win(){[293.7,311.1,370,392,440,392,440,587.3].forEach((f,i)=>oud(f,i*.17,.22));bell(1174.7,1.4,.12)},
  fail(){[440,392,370,311.1,293.7].forEach((f,i)=>oud(f,i*.24,.2))},
  beat(){tone(105,.13,{w:'triangle',to:55,v:.5});tone(90,.14,{w:'triangle',to:50,v:.38,at:.17})}};
-const TIPFX=[[/نظيفة/,'good'],[/ضرب الحجر/,'thud'],[/عض الحبل|^اليريور!/,'bite'],[/لسع|لسعة|عضّتك/,'sting'],[/تلمع!|كنز|صندوق|دانة/,'shine'],[/فقاعة|سلمت|فكّيتها|نَفَس ثاني/,'air'],[/طرد|حمى|فلت|مل اليريور|ضيّعك/,'free'],[/متروس/,'no'],[/ديين، ونزل/,'good']];
+const TIPFX=[[/نظيفة/,'good'],[/ضرب الحجر/,'thud'],[/عض الحبل|^عضك اليريور|الغيص انصاب|^اليريور!/,'bite'],[/لسع|لسعة|عضّتك/,'sting'],[/تلمع!|كنز|صندوق|دانة/,'shine'],[/فقاعة|سلمت|فكّيتها|نَفَس ثاني/,'air'],[/طرد|حمى|فلت|مل اليريور|ضيّعك/,'free'],[/متروس/,'no'],[/ديين، ونزل/,'good']];
 function ambience(){if(!A)return;const k=document.hidden||(mode=='dive'&&paused)?'off':mode=='dive'?'dive':'sea';if(k==amb)return;amb=k;const t=A.c.currentTime,set=(g,v)=>g.gain.setTargetAtTime(v,t,.35);set(A.sea,k=='sea'?.34:0);set(A.deep,k=='dive'?.6:0);set(A.pad,k=='dive'?.35:0)}
 function sndIcon(){$('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${mute?'<path d="m16 9.500 5 5m0-5-5 5"/>':'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>'}</svg>`;$('snd').setAttribute('aria-pressed',!mute);$('snd').setAttribute('aria-label',mute?'شغّل الصوت':'اكتم الصوت')}
 $('snd').onclick=()=>{mute=!mute;try{localStorage.setItem('nokhada-mute',mute?'1':'0')}catch(e){}sndIcon();audio();if(A)A.m.gain.setTargetAtTime(mute?0:.8,A.c.currentTime,.05);if(!mute)FX.tap()};sndIcon();
@@ -249,7 +249,7 @@ for(const n of['pointerdown','pointerup','click','keydown'])addEventListener(n,a
 /* ---------- درجة التعليمات ---------- */
 const LVS=[['مبتدي','كل التنبيهات تطلع لك'],['غيص','تنبيهات الخطر بس: النَفَس واليريور واللسع'],['نوخذة','بدون كتابة تحت الماي، ولؤلؤك أغلى 15%']];
 let LV=0,lvAsked=false;try{LV=clamp(+localStorage.getItem('nokhada-level')||0,0,2);lvAsked=!!localStorage.getItem('nokhada-lvask')}catch(e){}
-const DANGER=/الديين متروس|خلك ضاغط على|شافك|يريور صغير|بو ندبة|عض الحبل|^اليريور|لسع|عضّتك|اطلع الحين|نَفَس ثاني|من الغار/;
+const DANGER=/عضك اليريور|الغيص انصاب|الديين متروس|خلك ضاغط على|شافك|يريور صغير|بو ندبة|عض الحبل|^اليريور|لسع|عضّتك|اطلع الحين|نَفَس ثاني|من الغار/;
 function setLv(v){LV=+v;document.body.classList.toggle('lv2',LV==2);if(D)D.lv=Math.min(D.lv,LV);try{localStorage.setItem('nokhada-level',LV)}catch(e){}}
 /* ---------- الحالة ---------- */
 let S,D=null,mode='scene',sky='dusk',paused=false,T=0,W=1,H=1,seenTip=false;
@@ -414,7 +414,7 @@ const floorY=(x,dep)=>dep+26*Math.sin(x/95)+13*Math.sin(x/37+1);
 const bagT=()=>{const f=D.bag.length>=bagMax();$('bag').className=f?'full':'';$('bag').innerHTML=`${D.bag.length}/${bagMax()}<small>${f?'متروس':'الديين'}${D.sent.length?` +${D.sent.length}`:''}</small>`};
 let tipS='';const tip=(s,t=2.5)=>{if(D)D.tipT=t;if(s!==tipS){tipS=s;for(const [q,f] of TIPFX)if(q.test(s)){FX[f]();break}tipV=!LV||LV==1&&DANGER.test(s)?s:'';$('tip').textContent=tipV;tw=$('tip').offsetWidth;th=$('tip').offsetHeight}};
 const clearTip=()=>{tipS=tipV='';$('tip').textContent='';$('tip').className=''};
-let tipV='',tw=0,th=0,ST=0;function placeTip(x,y,k){if(!tipV)return;const up=D.st!='bite'&&y-th-66*k>84+ST,px=clamp(x-tw/2,10,W-tw-10),py=clamp(up?y-th-66*k:y+66*k,84+ST,H-th-120);$('tip').style.transform=`translate(${px}px,${py}px)`;$('tip').className=D.low||/يريور|قنديل|حية|بسرعة/.test(tipS)?'hot':''}
+let tipV='',tw=0,th=0,ST=0;function placeTip(x,y,k){if(!tipV)return;const up=D.st!='bite'&&y-th-66*k>84+ST,px=clamp(x-tw/2,10,W-tw-10),py=clamp(up?y-th-66*k:y+66*k,84+ST,H-th-120);$('tip').style.transform=`translate(${px}px,${py}px)`;$('tip').className=D.low||/يريور|قنديل|حية|بسرعة|انصاب/.test(tipS)?'hot':''}
 const stoneGap=()=>floorY(D.x,D.dep)-104-D.y,cleanZone=()=>LV?210:300;
 const air=n=>{const d=D;d.air=Math.min(d.max,d.air+n);d.fl.push({s:'\u200e'+(n>0?'+':'−')+Math.abs(n),c:n>0?'#9df5b5':'#ff8c74',t:1.300})};
 function pull(hit){if(mode!='dive'||paused||!D)return;if(D.st=='stone'){const gap=stoneGap();D.rel=D.t;D.sy=D.y+80;D.sx=D.x;D.sw=hit===true?1.1:.12;
@@ -485,11 +485,11 @@ function foeHit(s){const d=D;s.hp--;s.m=4;s.tm=.32;s.iv=s.lv?.95:.55;s.kx=d.sxv*
 function foeLeave(s,msg,cd=14){s.hu=0;s.m=3;s.tm=2;s.cd=cd;s.n=0;s.d=s.x>D.x?1:-1;if(D.hunter===s)D.hunter=null;if(msg)tip(msg,2)}
 function foeBite(s){const d=D;if(d.dol){d.dol=0;d.dolT=2;s.ko=1;s.hu=0;s.m=5;s.tm=4;s.d=s.x>d.x?1:-1;d.hunter=null;return tip('الدلفين طرد اليريور!')}
  const small=s.z<1;d.inv=1.200;d.touch=1;d.hit=.7;d.qk=.3;d.held=null;d.esc=.7;d.vx=Math.sign(s.vx||1)*300;d.vy=(s.vy||0)*.4;puff(d.x,d.y,'#e8fffb');s.m=3;s.tm=1.300;s.n+=2;
- if(small){air(s.lv?-3:-2);const i=d.bag.findIndex(k=>k!=3);if(s.lv&&i>=0){const k=d.bag.splice(i,1)[0];d.o.push({x:clamp(d.x+R(-70,70),-390,390),y:d.y+20,k,loose:1});bagT();tip('اليريور! طاحت منك محارة، الحق عليها',2)}else tip('اليريور! لف عليه واضربه',1.800)}
+ if(small){air(s.lv?-3:-2);const i=d.bag.findIndex(k=>k!=3);if(s.lv&&i>=0){const k=d.bag.splice(i,1)[0];d.o.push({x:clamp(d.x+R(-70,70),-390,390),y:d.y+20,k,loose:1});bagT();tip('عضك اليريور! طاحت منك محارة، الحق عليها',2)}else tip('عضك اليريور! لف عليه واضربه',1.800)}
  else{d.bites++;const loose=d.bag.filter(k=>k!=3);
-  if(d.bites>=3){d.hurt=1;d.air=Math.max(d.air,d.y/rise()+1.500);foeLeave(s);d.st='rise';d.biteY=-1;return tip('اليريور! انصاب الغيص، السيب يسحبه',3)}
-  if(d.bites==2&&loose.length){const n=Math.ceil(loose.length/2),kp=d.bag.filter(k=>k==3),dr=loose.splice(0,n);d.bag=[...loose,...kp];for(const k of dr)d.o.push({x:clamp(d.x+R(-95,95),-390,390),y:d.y+R(-10,40),k,loose:1});bagT();air(-2);tip('اليريور! تناثر محارك، الحق عليه',2.500)}
-  else{air(s.z>1?-4:-3);tip('اليريور! اضربه أو اندفع عنه',2)}}
+  if(d.bites>=3){d.hurt=1;d.air=Math.max(d.air,d.y/rise()+1.500);foeLeave(s);d.st='rise';d.biteY=-1;return tip('الغيص انصاب! السيب يسحبه',3)}
+  if(d.bites==2&&loose.length){const n=Math.ceil(loose.length/2),kp=d.bag.filter(k=>k==3),dr=loose.splice(0,n);d.bag=[...loose,...kp];for(const k of dr)d.o.push({x:clamp(d.x+R(-95,95),-390,390),y:d.y+R(-10,40),k,loose:1});bagT();air(-2);tip('عضك اليريور! تناثر محارك، الحق عليه',2.500)}
+  else{air(s.z>1?-4:-3);tip('عضك اليريور! اضربه أو اندفع عنه',2)}}
  if(s.n>=foeP(s))foeLeave(s)}
 function foe(s,dt,hid){const d=D,big=s.z>1,small=s.z<1,dx=d.x-s.x,dy=d.y-s.y,l=Math.hypot(dx,dy)||1;s.cd-=dt;s.tm-=dt;s.iv=Math.max(0,(s.iv||0)-dt);s.see=s.m==1||s.m==2||s.hu&&s.m==0;
  if(s.m==5){s.x+=s.d*340*dt;s.y-=50*dt;s.r=(s.r||0)*.95;if(Math.abs(s.x)>700)s.gone=1;return}
