@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--pearl);outline-offset:2px}
 ul{margin:0;padding-inline-start:20px;display:grid;gap:7px}li::marker{color:var(--coral)}.help{position:absolute;top:16px;inset-inline-end:16px;min-height:44px;padding:4px 18px;border-radius:22px;background:var(--panel);font-weight:700}.help~h2{padding-inline-end:84px}
 #sheet.tall{max-height:88%}.gimg{width:100%;height:auto;border-radius:18px;display:block}.gr{display:grid;grid-template-columns:54px 1fr;gap:0 13px;align-items:center;background:var(--panel);border-radius:18px;padding:8px 14px;width:100%;text-align:start}.gr img{width:54px;height:54px;border-radius:13px}.gr b{font-size:18px}.val{display:grid;gap:8px}.val div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:6px 14px}.val img{width:52px;height:44px}.val span{color:var(--dim);font-size:15px;display:block;line-height:1.300}.val i{font-style:normal;font-weight:800;color:var(--pearl);white-space:nowrap}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}dt{font-weight:800;color:var(--pearl)}dd{margin:0;color:var(--dim)}
 #cutS{display:grid;place-items:center}#cutS svg{width:150px;height:130px}#trk{position:relative;height:34px;border-radius:17px;background:var(--panel);margin-inline:6px}#trk i{position:absolute;inset-block:0;background:var(--pearl);border-radius:10px}#trk b{position:absolute;top:-8px;bottom:-8px;width:8px;margin-left:-4px;border-radius:4px;background:var(--coral)}#trk.ok i{background:#8fe0b0}#trk.no i{opacity:.35}
-#snd{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:76px;width:46px;min-height:46px;border-radius:14px;background:#0006;display:grid;place-items:center;padding:0}#snd svg{width:24px;height:24px}
+#snd{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:76px;width:46px;min-height:46px;border-radius:14px;background:#0006;display:grid;place-items:center;padding:0}#snd svg{width:24px;height:24px}.ads{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.ads button{min-height:46px;padding:0;border-radius:14px;background:var(--panel);color:inherit;font-weight:800;font-size:19px}.ads button[aria-pressed=true]{background:var(--coral);color:#2b0b04}#adm{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:130px;width:auto;min-height:40px;border-radius:14px;background:#0008;color:#ffd76a;padding:4px 12px;font-size:16px;font-weight:700}
 body.lv2 #air,body.lv2 #airT{display:none!important}
 #toast{position:absolute;z-index:3;top:78px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--pearl);color:#0a2f35;font-weight:700;border-radius:16px;padding:6px 16px;min-height:48px;display:flex;align-items:center;gap:14px}#undo{background:#0a3a41;color:var(--ink);border-radius:11px;padding:4px 16px;min-height:44px;font-weight:700}
 #bar{position:fixed;top:10px;inset-inline:12px;margin:auto;max-width:536px;padding:8px 8px 7px;background:#052c33c4;border-radius:18px;display:grid;grid-template-columns:1fr .8fr .8fr 1.7fr;gap:4px;white-space:nowrap;text-align:center;text-shadow:0 1px 5px #0008;pointer-events:none}
@@ -85,6 +85,7 @@ body.lv2 #air,body.lv2 #airT{display:none!important}
 <main id="sheet"></main>
 <div id="big" class="tt" role="status" hidden></div>
 <button id="snd" aria-label="الصوت"></button>
+<button id="adm" hidden>المدير</button>
 <button id="row" aria-label="شدّوا المجاديف" hidden><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 40 33 15M40 40 15 15"/><path d="m33 15 6-8M15 15 9 7" stroke-width="9"/></svg><span>شدّوا!</span><i><u></u><u></u><u></u></i></button>
 <div id="toast" role="status" hidden></div>
 <div id="les" role="dialog" hidden></div>
@@ -151,8 +152,13 @@ const HELP={
 const HINT={crew:'سالم زين للبداية.',plan:'ابدأ بالقريب. كل ما بعدت، المحار أغلى والخطر أكثر.',open:'الذهبي تفلقه بإيدك، والعادي بضغطة.',eve:'بيع، أو كاسره مرة وحدة.'};
 const helpHtml=k=>`<h2>${HELP[k][0]}</h2>${ul(HELP[k][1])}${k=='plan'?`<p><b>${CH[S.ch]?.t||'موسم مفتوح'}</b></p>${S.ch<6?ul(GUIDE[S.ch]):''}`:''}`;
 let seenH={};try{seenH=JSON.parse(localStorage.getItem('nokhada-help'))||{}}catch(e){}
-const mark=k=>{seenH[k]=1;try{localStorage.setItem('nokhada-help',JSON.stringify(seenH))}catch(e){}};
+let ADM=0;// وضع المدير
+const mark=k=>{seenH[k]=1;if(!ADM)try{localStorage.setItem('nokhada-help',JSON.stringify(seenH))}catch(e){}};
 if(seenH.dive&&!seenH.les)for(const k of['les','L_shell','L_shark','L_atk','L_jel','L_net','L_air','L_box','L_cave','L_low','L_stone','L_swim'])mark(k);
+// عدة وقوى تناسب الموسم
+function admNew(n){const l=Math.min(3,Math.ceil((n-1)*.6));S=fresh(n,300,{clip:l,bag:l,glove:l,stone:l},{perks:PERK.map((_,i)=>i).slice(0,Math.min(n-1,PERK.length)),ch:n-1});setMods(S)}
+{let c=0,l=0;$('sheet').addEventListener('click',e=>{if(!e.target.closest('.tt h1'))return;const n=performance.now();c=n-l<900?c+1:1;l=n;if(c>4){c=0;FX.win();act.adm()}})}
+$('adm').addEventListener('click',()=>{FX.tap();act.adm()});
 function openHelp(k){mark(k);hush();lastPh='help';$('sheet').innerHTML=helpHtml(k)+btn('helpOk','فهمت')+btn('gd','التعليمات الكاملة','alt');$('sheet').scrollTop=0;phAt=performance.now()}
 const MODW={wind:'تيارات قوية',jel:'قناديل وايد',wreck:'صناديق غرقانة',night:'غوص بالليل',boss:'بو ندبة بالهير العود'};
 const PERK=[
@@ -236,7 +242,8 @@ let S,D=null,mode='scene',sky='dusk',paused=false,T=0,W=1,H=1,seenTip=false;
 const fresh=(season=1,money=100,up={clip:0,bag:0,glove:0,stone:0},k={})=>({ph:'story',ch:0,mods:[],perks:[],offer:[],back:'',dana:0,map:0,ord:RI(0,5),ordOk:0,...k,season,day:1,left:DIVES,heer:0,money,zad:8,tired:0,pearls:[],crew:[],up,price:1,next:1,mood:1,hag:0,goal:[1500,2800,3800,5200,5200,5400][season-1]||6200+500*(season-7),got:[],ev:0,evs:k.evs||[],msg:'',bonus:0,cut:0,best:0,ez:1,rc:0,nh:0,nk:0,bt:0,bh:0,bd:0,bl:0});
 const SZ=()=>clamp(((S&&S.season||1)-2)*.045,0,.27);// كل موسم أشرس
 const HX=()=>S&&S.hx||1,FZ=()=>clamp((HX()-1)/.5,-.6,1),adj=s=>{s.goal=Math.round(s.goal*(s.hx||1)/50)*50;return s},FAME=['','نوخذة معروف','نوخذة الديرة','أمير الغوص'];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* وضع المدير: خمس ضغطات على اسم اللعبة. ما يحفظ شي فوق موسم اللاعب */
+const save=()=>{if(ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.up?fix(s):null}catch(e){return null}};
 const setMods=s=>{const m=['wind','jel','wreck','night'];s.mods=s.ch<6?CH[s.ch].mods:m.sort(()=>Math.random()-.5).slice(0,2)};
 const fix=s=>{if(!s.ez){s.ez=1;s.evs=[];s.ev=0;if(s.ph=='event'){s.ph='eveIn';s.msg=''}}if(s.perks)return s;const o={...fresh(s.season),...s,perks:[],ch:Math.min(5,s.season-1)};setMods(o);if(s.season>1&&s.ph!='end'){o.back=s.ph;o.ph='perk';o.offer=deal(o)}return o};
@@ -295,7 +302,7 @@ const TAW=[0,1,2].map(i=>`tawash-${i}.webp`);let tawPre=0;const tawLoad=()=>{if(
 function tawash(w){const n=!w||!S.hag?0:S.hag,say=S.hag==1?'عشانك إنت بس!':S.hag==2?'هذا آخر كلام عندي!':['تفضل، بضاعتك طيبة','خلني أوزنها أول','عجّل، وراي سفن ثانية'][S.mood];
  return`<div class="taw" role="img" aria-label="الطواش يقول: ${say}">${TAW.map((u,i)=>`<img alt="" src="${u}" width="1024" height="650" class="${i==n?'on':''}">`).join('')}<p>${say}</p></div>`}
 // أبعد موسم وصل له
-const topS=n=>{let t=0;try{t=+localStorage.getItem('nokhada-top')||0;if(n>t)localStorage.setItem('nokhada-top',t=n)}catch(e){}return Math.max(t,n)};
+const topS=n=>{let t=0;try{t=+localStorage.getItem('nokhada-top')||0;if(n>t&&!ADM)localStorage.setItem('nokhada-top',t=n)}catch(e){}return Math.max(t,n)};
 function shareIt(){const x=`وصلت الموسم ${topS(1)} بلعبة «النوخذة». تقدر توصل أبعد؟`,u='https://abubatoul.github.io/nokhitha/';if(navigator.share)navigator.share({text:x,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(x+' '+u).then(()=>toast('انتسخ. الصقه لربعك'),()=>{})}
 const leftT=()=>S.ch>5?`خلصت الموسم ${S.season}`:S.ch==5?S.dana?'خلصت المواسم كلها!':'باقي الدانة!':['خلصت الموسم الأول، وراك 5','خلصت الموسم الثاني، وراك 4','خلصت الموسم الثالث، وراك 3','خلصت الموسم الرابع، وراك موسمين','خلصت الموسم الخامس، باقي الأخير!'][S.ch];
 const resN=(i,m)=>`<div class="note res"><u>${TH[i?10:0]()}</u><p><b>${m}</b></p></div>`;
@@ -303,7 +310,7 @@ const RI3=[SV('<path d="M4 17h24q8 0 8-6t-6-6-6 5M4 26h34q7 0 7 6t-6 6-6-5M4 35h
 const moreP=()=>S.more?'<p><b>سمعتك وصلت الديرة، وصاحب السفينة يبي أكثر.</b></p>':'';
 const seaBar=()=>{const n=S.ch+1;return`<div class="sea"><span aria-hidden="true">${[1,2,3,4,5,6].map(i=>`<i class="${i<n?'dn':i==n?'nw':''}${i==6?' gl':''}"></i>`).join('')}</span><b>الموسم ${n} من 6</b></div><p class="dim">${n==6?'هذا الأخير. دانة أبوك بقاع الهير العود، اتبع السهم الأصفر وخلك ضاغط عليها.':n==1?'فوز بخمس مواسم، وبالسادس تنزل لدانة أبوك.':`باقي لك ${['','','موسم واحد','موسمين','3 مواسم','4 مواسم'][7-n]} وتوصل لدانة أبوك.`}</p>`};
 const dl=()=>{const n=dayN();if(!dlM)try{dlM=JSON.parse(localStorage.getItem('nokhada-daily'))}catch(e){}if(!dlM||dlM.n!=n)dlM={n,p:0,ok:0};return dlM},dlPay=q=>Math.round(120*chNow()[3]*(1+.2*(((q||S||{}).season||1)-1))/10)*10;
-function bump(k,n=1){const c=chNow(),m=dl();if(c[1]!=k||m.ok||!(n>0))return;if(mode=='dive'&&D){D.dl=(D.dl||0)+n;if(m.p+D.dl>=c[2]&&!D.dlT){D.dlT=1;tip('سويت تحدي اليوم!',2);FX.good()}return}m.p=Math.min(c[2],m.p+n);if(m.p>=c[2]){m.ok=1;const r=dlPay();S.money+=r;dlNote=`<div class="note"><u>${ICO.goal}</u><p><b>خلصت تحدي اليوم! +${r} روبية</b><span>${c[0]}. باجر تحدي جديد.</span></p></div>`;dlPh=null;setTimeout(FX.win,250)}try{localStorage.setItem('nokhada-daily',JSON.stringify(m))}catch(e){}}
+function bump(k,n=1){const c=chNow(),m=dl();if(c[1]!=k||m.ok||!(n>0))return;if(mode=='dive'&&D){D.dl=(D.dl||0)+n;if(m.p+D.dl>=c[2]&&!D.dlT){D.dlT=1;tip('سويت تحدي اليوم!',2);FX.good()}return}m.p=Math.min(c[2],m.p+n);if(m.p>=c[2]){m.ok=1;const r=dlPay();S.money+=r;dlNote=`<div class="note"><u>${ICO.goal}</u><p><b>خلصت تحدي اليوم! +${r} روبية</b><span>${c[0]}. باجر تحدي جديد.</span></p></div>`;dlPh=null;setTimeout(FX.win,250)}if(!ADM)try{localStorage.setItem('nokhada-daily',JSON.stringify(m))}catch(e){}}
 const dlCard=q=>{const c=chNow(),m=dl();return`<div class="note${m.ok?' ok':''}"><u>${ICO.goal}</u><p><b>تحدي اليوم${m.ok?': خلصته':` (${dlPay(q)} روبية)`}</b><span>${m.ok?'باجر ينطرك تحدي جديد.':`${c[0]}${m.p?`. سويت ${m.p} من ${c[2]}`:''}`}</span></p></div>`};
 const views={
 title(){const o=load();const on=o&&o.ph!='title';show(`<div class="tt"><h1>النوخذة</h1><p>${on?(o.fame?FAME[o.fame]+'، ':'')+'بحارتك ناطرينك.':'ستة أيام بالبحر. اختر بحارتك، ونزّل الغيص، وسدد كلفة السفينة قبل القفال.'}</p></div>${dlCard(o)}${on?btn('cont','كمّل الموسم<small>'+where(o)+'</small>')+btn('asknew','موسم جديد من الأول','alt'):btn('new','ابدأ الموسم')}${`<div class="row">${btn('gd','التعليمات','alt')}${btn('lvl','التنبيهات: '+LVS[LV][0],'alt')}</div>`}${alone?'':btn('inst','ثبّتها على جوالك','alt')}`,'dusk')},
@@ -317,6 +324,8 @@ open(){const n=S.got.length,left=S.got.filter(g=>!g.o).length;
  show(`<h2>${n||S.mapN?'فلق المحار':'طلعت إيدك فاضية'}</h2>${S.msg?`<p>${S.msg}</p>`:''}${n?shellGrid():''}${S.mapN&&S.map?`<div class="mapc">${JARMAP}<p><b>لقيت خريطة كنز بالجرة!</b><span>الغوصة الجاية اتبع السهم البرتقالي، ويوديك للكنز.</span></p></div>`:''}
  ${left?btn('all',S.got.some(g=>!g.o&&isKn(g))?'افتح الكل بدون سكين':'افتح الكل','alt'):`${n?`<div class="sum"><span>لؤلؤ هالغوصة</span><b>${S.got.reduce((a,g)=>a+g.v,0)}</b></div>`:''}${S.rev&&S.revD!=S.day?`<p><b>اليريور بعده تحت.</b> غوصة زيادة ما تنحسب عليك.</p>`+btn('revenge','انزل وراه الحين'):''}${S.left?(under(S.heer)<9?`<p><em>الغيص تعبان: وقته بالقاع ${under(S.heer)} ثواني بس.</em></p>`:'')+btn('again',`انزل مرة ثانية بنفس الهير`,S.rev&&S.revD!=S.day?'alt':'go')+btn('night','يكفي اليوم','alt'):btn('night','غابت الشمس، نرتاح',S.rev&&S.revD!=S.day?'alt':'go')}`}`,S.mods.includes('night')?'night':S.left?'day':'dusk')},
 event(){const e=EVENTS[S.ev];show(S.msg?`<h2>${e.t}</h2>${resN(...S.msg)}${btn('eve','كمّل')}`:`<h2>${e.t}</h2><p>${e.d}</p><div class="list">${e.o.map((o,i)=>btn('ev',o[0].call?o[0]():o[0],'alt',i)).join('')}</div>`,'night')},
+adm(){const n=ADM,p=(k,t)=>btn('admP',t,'alt',k),R=(...a)=>`<div class="row">${a.join('')}</div>`;show(`<h2>قائمة المدير</h2><p class="dim">موسمك المحفوظ ما يتغير.</p><p><b>أي موسم؟</b></p><div class="ads">${[1,2,3,4,5,6,7].map(i=>`<button data-a="admN" data-v="${i}" aria-pressed="${i==n}"${i>6?' aria-label="موسم مفتوح"':''}>${i>6?'7+':i}</button>`).join('')}</div><p><b>أي جزء؟</b></p>${
+ R(p('all','الموسم من أوله'),p('boss',n<6?'يريوره: '+BS[n-1].n:n<7?'بو ندبة':'يريور آخره'))}${R(p('race','سباق السفن'),p('d0','غوصة القريب'))}${R(p('d1','غوصة الوسطاني'),p('d2','غوصة العود'))}${R(p('open','فلق المحار'),p('eve','الطواش والسوق'))}${R(p('e0','نوخذة قديم'),p('e1','طواش غريب'))}${R(p('perk','اختيار القوة'),p('win','احتفال الفوز'))}${R(p('lose','نهاية الخسارة'),p('new','أول غوصة بدروسها'))}${R(p('shell','محارة الدانة'),p('dana','احتفال الدانة'))}${R(p('final','نهاية القصة'),btn('admX','خروج','alt'))}`,'dusk')},
 boss(){if(!S.bt&&!S.bd){S.bl=1;return go('end')}const b=bsNow(),n=S.bt;show(`<h2>${n==3?`${b.n} ساد الطريق`:'غلبك هالمرة'}</h2><img class="bpic" alt="" src="${art('bs'+b.n,360,132,(w,h)=>{for(const[x,y,q]of[[40,40,5],[90,96,3.500],[310,30,6],[330,88,4]]){cx.strokeStyle='#e8fffb88';cx.lineWidth=1.600;cx.beginPath();cx.arc(x,y,q,0,TAU);cx.stroke()}at(w*.5,h*.54,.92,()=>shark({x:0,y:0,d:-1,z:1.500,m:0,see:1,r:-.05,hu:1,bs:1,mv:b.m,cl:b.c},.4))})}"><p><b>${b.d}</b></p><p>${n==3?'ما نرجع للديرة إلا إذا غلبته.':'جرحه بعده فيه. ارجع له قبل ما يشفى.'}</p><div class="hrt" role="img" aria-label="باقي ${n} محاولات">${[1,2,3].map(i=>`<i class="${i>n?'no':''}"></i>`).join('')}</div>${btn('bossGo',n==3?'انزل له!':n==1?'آخر محاولة!':'انزل له مرة ثانية!')}`,'dusk')},
 race(){RC=null;show(S.rc?`<h2>${S.rc==1?'سبقته!':'سبقك هالمرة'}</h2>${S.rc==1?resN(0,'محار يلمع أكثر اليوم'):'<p>ما راح عليك شي.</p>'}${btn('raceX','كمّل')}`
   :`<h2>سباق للهير</h2><p>«تسابقني؟»</p><div class="rh"><div><u>${RI3[0]}</u>ادخل الهوا</div><div><u>${RI3[1]}</u>ابعد عن الصخر</div><div><u>${RI3[2]}</u>وراه تاخذ هواه</div></div><p><b>«شدّوا!»</b> تسرّعك ثانيتين، ومعاك ثلاث.</p>${btn('raceGo','يلا!')}${btn('raceX','مو اليوم','alt')}`,'day')},
@@ -353,7 +362,23 @@ Object.assign(act,{
  crew(v){v=+v;S.pay=S.pay||{};const l=has(v);if(!l){if(S.crew.length>1)S.crew.shift();S.crew.push(v);S.pay[v]=1}else if(l==1)S.pay[v]=2;else{S.crew=S.crew.filter(x=>x!=v);delete S.pay[v]}save();views.crew()},
  sail(){S.goal=S.base+wages();S.left=divesOn(1);go('plan')},
  heer(v){S.heer=+v;S.zad-=needZ(S.heer);startDive()},
- again(){startDive()},bossGo(){startBoss()},share(){shareIt()},revenge(){S.revD=S.day;S.revOn=1;S.left++;startDive()},
+ again(){startDive()},
+ adm(){noHome();RC=null;HL=null;D=null;paused=false;joy=PH=null;clearTip();mode='scene';S=null;ADM=ADM||1;views.adm()},
+ admN(n){ADM=+n;const y=$('sheet').scrollTop;views.adm();$('sheet').scrollTop=y},
+ admP(k){let n=ADM;if(k=='shell'||k=='dana'||k=='final')n=6;if(k=='new')n=1;admNew(n);S.crew=[0,1];S.pay={0:1,1:1};S.zad=20;const pl=()=>{S.pearls=[40,85,130].map(v=>({v:v*(1+n*.15)|0}))},dv=h=>{S.heer=h;startDive()};
+  if(k=='all'){S.crew=[];S.pay={};S.zad=8;return go('story')}
+  if(k=='boss'){if(n==6){S.day=4;return dv(2)}S.day=DAYS;S.money=S.goal+400;S.bt=3;return go('boss')}
+  if(k=='race'){S.day=4;return go('race')}
+  if(k[0]=='d'&&+k[1]>=0){S.day=2;return dv(+k[1])}
+  if(k=='new'){for(const q in seenH)delete seenH[q];return dv(0)}
+  if(k=='open'){S.day=2;dv(1);D.bag=[0,2,0,2];return endDive(true)}
+  if(k=='eve'){S.day=2;pl();return go('eveIn')}
+  if(k[0]=='e'){S.day=2;pl();S.ev=+k[1];S.msg='';return go('event')}
+  if(k=='perk'){S.perks=[];S.offer=deal(S);return go('perk')}
+  if(k=='shell'){S.day=4;S.nk=1;return dv(2)}
+  S.day=DAYS;S.st={o:64,w:9};S.best=180;S.bd=1;S.money=k=='lose'?Math.round(S.goal*.8):Math.round(S.goal*1.4);if(k=='dana'||k=='final')S.dana=1;go(k=='final'?'final':'end')},
+ admX(){ADM=0;dlM=null;for(const q in seenH)delete seenH[q];try{Object.assign(seenH,JSON.parse(localStorage.getItem('nokhada-help')))}catch(e){}S=null;views.title()},
+ bossGo(){startBoss()},share(){shareIt()},revenge(){S.revD=S.day;S.revOn=1;S.left++;startDive()},
  rest(){S.hurt=0;S.hurtN=0;S.tired=Math.max(0,S.tired-5);if(S.zad)S.zad--;S.left=0;S.msg='';go('eveIn')},
  shell(v){const g=S.got[v];if(g&&!g.o&&g.k>0&&g.k<4)return startCut(+v);if(g&&!g.o){const y=$('sheet').scrollTop;addPearl(g);save();views.open();$('sheet').scrollTop=y}},
  all(){S.got.forEach(g=>{if(!g.o){const f=FX.open,q=FX.pearl;FX.open=FX.pearl=()=>{};addPearl(g);FX.open=f;FX.pearl=q}});FX.open();FX.pearl(Math.max(0,...S.got.map(g=>g.v)));save();views.open()},
@@ -503,7 +528,7 @@ cv.addEventListener('pointerdown',e=>{if(mode!='race'||!RC)return;RC.id=e.pointe
 cv.addEventListener('pointermove',e=>{if(mode!='race'||!RC||e.pointerId!=RC.id)return;RC.mv=1;RC.ty=RC.f0+(e.clientY-RC.fy)*1.350;const[a,b]=raceY();if(RC.ty<a||RC.ty>b){RC.ty=clamp(RC.ty,a,b);RC.f0=RC.ty;RC.fy=e.clientY}});
 addEventListener('keydown',e=>{if(mode=='race'&&e.key==' '){e.preventDefault();e.repeat||rowGo()}if(mode=='race'&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();keys[e.key]=1}if(mode!='dive')return;if(D)D.kb=1;keys[e.key]=1;if(e.key=='ArrowDown'&&!e.repeat&&D&&D.st=='rise')back();if(e.key==' '){e.preventDefault();e.repeat||hitGo()}if(e.key=='Enter'&&D.st=='swim'&&!e.repeat){e.preventDefault();pull()}if(e.key=='Shift'&&!e.repeat)zip((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));if(e.key=='Escape')setPause(!paused)});
 addEventListener('keyup',e=>keys[e.key]=0);
-const pauseHtml=()=>`<h2>وقفنا شوي</h2><p class="dim">الغيص ينطرك، ونَفَسه ما ينقص. اضرب بالزر الكبير، وخلك ضاغط على زر السهم عشان تطلع، وتندفع بسحبة سريعة. وإنت طالع، اسحب لي تحت وترجع.</p>${btn('resume','كمّل الغوصة')}${btn('lvl','التنبيهات: '+LVS[LV][0],'alt')}${btn('gd','التعليمات','alt')}`;
+const pauseHtml=()=>`<h2>وقفنا شوي</h2><p class="dim">الغيص ينطرك، ونَفَسه ما ينقص. اضرب بالزر الكبير، وخلك ضاغط على زر السهم عشان تطلع، وتندفع بسحبة سريعة. وإنت طالع، اسحب لي تحت وترجع.</p>${ADM?btn('adm','قائمة المدير','alt'):''}${btn('resume','كمّل الغوصة')}${btn('lvl','التنبيهات: '+LVS[LV][0],'alt')}${btn('gd','التعليمات','alt')}`;
 const lvList=a=>`<div class="list">${LVS.map((l,i)=>pick(a,i,l[0],l[1],'',`aria-pressed="${LV==i}"`)).join('')}</div>`;
 function setPause(v){if(mode!='dive'||D&&D.ls)return;paused=v;joy=PH=null;$('sheet').hidden=!v;if(v)lastPh='pause',$('sheet').innerHTML=pauseHtml()}
 act.lvl=()=>{const d=mode=='dive';lastPh='lvl';$('sheet').innerHTML=`<h2>التنبيهات</h2><p class="dim">تقدر تغيرها بأي وقت من زر التوقيف. دائرة النَفَس وعلامة اليريور تبقى دايماً.</p>${lvList('setlv')}${btn('lvback','رجوع','alt')}`;$('sheet').scrollTop=0;phAt=performance.now()};
@@ -1085,7 +1110,7 @@ function drawRace(){const d=RC,t=calm?1+d.t*.2:T,c=SKY.day,hz=Math.round(H*.25),
  // أول ثواني: إصبع يعلمك
  if(!d.mv&&d.t<3){const y=(ya+yb)/2+Math.sin(T*3.200)*62,x=W*.72;cx.strokeStyle='#ffffffcc';cx.lineWidth=5;cx.lineCap=cx.lineJoin='round';const m=(ya+yb)/2;for(const e of[-1,1]){cx.beginPath();cx.moveTo(x-13,m+e*98-e*13);cx.lineTo(x,m+e*98);cx.lineTo(x+13,m+e*98-e*13);cx.stroke()}ink('#fffaf0',2.500,()=>cx.arc(x,y,19,0,TAU));ink('#ff7354',2,()=>cx.arc(x,y,9,0,TAU))}}
 function boat0(sk,e){cx.drawImage(boatImg(sk,false,.5,'back'),-133,-214,290,256);drawBoat(cx,sk,false,'crew',calm?1:T+e*5);cx.drawImage(boatImg(sk,false,.5,'front'),-133,-214,290,256)}
-let last=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;ambience();cx.setTransform(dpr,0,0,dpr,0,0);
+let last=0;function frame(n){{const h=!(ADM&&S&&mode=='scene');if($('adm').hidden!=h)$('adm').hidden=h}const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;ambience();cx.setTransform(dpr,0,0,dpr,0,0);
  if(mode=='dive'&&D){if(!paused)step(dt*slowK());if(D)drawDive()}
  if(mode=='race'&&RC){raceStep(dt);if(mode=='race')drawRace()}
  if(mode=='scene'){scene(calm?1:T);if(snapA>0){snapA-=dt/1.3;cx.globalAlpha=clamp(snapA*snapA*(3-2*snapA),0,1);cx.drawImage(snap,0,0,W,H);cx.globalAlpha=1}}requestAnimationFrame(frame)}
