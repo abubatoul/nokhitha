@@ -1,5 +1,5 @@
 // ملف التشغيل بدون نت. غيّر رقم النسخة مع كل تحديث.
-const V='nokhitha-36';
+const V='nokhitha-37';
 const FILES=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "tawash-0.webp", "tawash-1.webp", "tawash-2.webp", "nas-1.webp", "nokh-1.webp", "gharib-1.webp", "aref-ruqaa-arabic-700-normal.woff2", "tajawal-arabic-500-normal.woff2", "tajawal-arabic-700-normal.woff2", "tajawal-arabic-800-normal.woff2", "tajawal-latin-500-normal.woff2", "tajawal-latin-700-normal.woff2", "tajawal-latin-800-normal.woff2"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)))});
 // يمسح نسخ اللعبة القديمة بس، وما يلمس ملفات أي تطبيق ثاني على نفس الموقع

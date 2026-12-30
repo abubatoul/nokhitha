@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--pearl);outline-offset:2px}
 ul{margin:0;padding-inline-start:20px;display:grid;gap:7px}li::marker{color:var(--coral)}.help{position:absolute;top:16px;inset-inline-end:16px;min-height:44px;padding:4px 18px;border-radius:22px;background:var(--panel);font-weight:700}.help~h2{padding-inline-end:84px}
 #sheet.tall{max-height:88%}.gimg{width:100%;height:auto;border-radius:18px;display:block}.gr{display:grid;grid-template-columns:54px 1fr;gap:0 13px;align-items:center;background:var(--panel);border-radius:18px;padding:8px 14px;width:100%;text-align:start}.gr img{width:54px;height:54px;border-radius:13px}.gr b{font-size:18px}.val{display:grid;gap:8px}.val div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:6px 14px}.val img{width:52px;height:44px}.val span{color:var(--dim);font-size:15px;display:block;line-height:1.300}.val i{font-style:normal;font-weight:800;color:var(--pearl);white-space:nowrap}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}dt{font-weight:800;color:var(--pearl)}dd{margin:0;color:var(--dim)}
 #cutS{display:grid;place-items:center}#cutS svg{width:150px;height:130px}#trk{position:relative;height:34px;border-radius:17px;background:var(--panel);margin-inline:6px}#trk i{position:absolute;inset-block:0;background:var(--pearl);border-radius:10px}#trk b{position:absolute;top:-8px;bottom:-8px;width:8px;margin-left:-4px;border-radius:4px;background:var(--coral)}#trk.ok i{background:#8fe0b0}#trk.no i{opacity:.35}
-#snd{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:76px;width:46px;min-height:46px;border-radius:14px;background:#0006;display:grid;place-items:center;padding:0}#snd svg{width:24px;height:24px}.ads{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.ads button{min-height:46px;padding:0;border-radius:14px;background:var(--panel);color:inherit;font-weight:800;font-size:19px}.ads button[aria-pressed=true]{background:var(--coral);color:#2b0b04}#adm{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:130px;width:auto;min-height:40px;border-radius:14px;background:#0008;color:#ffd76a;padding:4px 12px;font-size:16px;font-weight:700}
+#snd{position:absolute;z-index:1;left:max(12px,calc(50% - 268px));top:76px;width:46px;min-height:46px;border-radius:14px;background:#0006;display:grid;place-items:center;padding:0}#snd svg{width:24px;height:24px}.ads{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.ads button{min-height:46px;padding:0;border-radius:14px;background:var(--panel);color:inherit;font-weight:800;font-size:19px}.ads button[aria-pressed=true]{background:var(--coral);color:#2b0b04}#adm{position:fixed;z-index:6;touch-action:manipulation;left:max(12px,calc(50% - 268px));top:130px;width:auto;min-height:40px;border-radius:14px;background:#ffd76a;color:#24130d;padding:4px 14px;font-size:16px;font-weight:800;box-shadow:0 3px 0 #0006}
 body.lv2 #air,body.lv2 #airT{display:none!important}
 #toast{position:absolute;z-index:3;top:78px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--pearl);color:#0a2f35;font-weight:700;border-radius:16px;padding:6px 16px;min-height:48px;display:flex;align-items:center;gap:14px}#undo{background:#0a3a41;color:var(--ink);border-radius:11px;padding:4px 16px;min-height:44px;font-weight:700}
 #bar{position:fixed;top:10px;inset-inline:12px;margin:auto;max-width:536px;padding:8px 8px 7px;background:#052c33c4;border-radius:18px;display:grid;grid-template-columns:1fr .8fr .8fr 1.7fr;gap:4px;white-space:nowrap;text-align:center;text-shadow:0 1px 5px #0008;pointer-events:none}
@@ -90,7 +90,7 @@ body.lv2 #air,body.lv2 #airT{display:none!important}
 <main id="sheet"></main>
 <div id="big" class="tt" role="status" hidden></div>
 <button id="snd" aria-label="الصوت"></button>
-<button id="adm" hidden>المدير</button>
+<button id="adm" hidden>رجوع للقائمة</button>
 <button id="row" aria-label="شدّوا المجاديف" hidden><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 40 33 15M40 40 15 15"/><path d="m33 15 6-8M15 15 9 7" stroke-width="9"/></svg><span>شدّوا!</span><i><u></u><u></u><u></u></i></button>
 <div id="toast" role="status" hidden></div>
 <div id="les" role="dialog" hidden></div>
@@ -372,7 +372,7 @@ Object.assign(act,{
  sail(){S.goal=S.base+wages();S.left=divesOn(1);go('plan')},
  heer(v){S.heer=+v;S.zad-=needZ(S.heer);startDive()},
  again(){startDive()},
- adm(){noHome();RC=null;HL=null;D=null;paused=false;joy=PH=null;clearTip();mode='scene';S=null;ADM=ADM||1;views.adm()},
+ adm(){noHome();RC=null;rowUI();$('big').hidden=true;$('les').hidden=true;hush();keys.ArrowUp=keys.ArrowDown=0;HL=null;D=null;paused=false;joy=PH=null;clearTip();mode='scene';S=null;ADM=ADM||1;views.adm()},
  admN(n){ADM=+n;const y=$('sheet').scrollTop;views.adm();$('sheet').scrollTop=y},
  admP(k){let n=ADM;if(k=='shell'||k=='dana'||k=='final')n=6;if(k=='new')n=1;admNew(n);S.crew=[0,1];S.pay={0:1,1:1};S.zad=20;const pl=()=>{S.pearls=[40,85,130].map(v=>({v:v*(1+n*.15)|0}))},dv=h=>{S.heer=h;startDive()};
   if(k=='all'){S.crew=[];S.pay={};S.zad=8;return go('story')}
@@ -1119,7 +1119,7 @@ function drawRace(){const d=RC,t=calm?1+d.t*.2:T,c=SKY.day,hz=Math.round(H*.25),
  // أول ثواني: إصبع يعلمك
  if(!d.mv&&d.t<3){const y=(ya+yb)/2+Math.sin(T*3.200)*62,x=W*.72;cx.strokeStyle='#ffffffcc';cx.lineWidth=5;cx.lineCap=cx.lineJoin='round';const m=(ya+yb)/2;for(const e of[-1,1]){cx.beginPath();cx.moveTo(x-13,m+e*98-e*13);cx.lineTo(x,m+e*98);cx.lineTo(x+13,m+e*98-e*13);cx.stroke()}ink('#fffaf0',2.500,()=>cx.arc(x,y,19,0,TAU));ink('#ff7354',2,()=>cx.arc(x,y,9,0,TAU))}}
 function boat0(sk,e){cx.drawImage(boatImg(sk,false,.5,'back'),-133,-214,290,256);drawBoat(cx,sk,false,'crew',calm?1:T+e*5);cx.drawImage(boatImg(sk,false,.5,'front'),-133,-214,290,256)}
-let last=0;function frame(n){{const h=!(ADM&&S&&mode=='scene');if($('adm').hidden!=h)$('adm').hidden=h}const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;ambience();cx.setTransform(dpr,0,0,dpr,0,0);
+let last=0;function frame(n){{const h=!(ADM&&S);if($('adm').hidden!=h)$('adm').hidden=h}const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;ambience();cx.setTransform(dpr,0,0,dpr,0,0);
  if(mode=='dive'&&D){if(!paused)step(dt*slowK());if(D)drawDive()}
  if(mode=='race'&&RC){raceStep(dt);if(mode=='race')drawRace()}
  if(mode=='scene'){scene(calm?1:T);if(snapA>0){snapA-=dt/1.3;cx.globalAlpha=clamp(snapA*snapA*(3-2*snapA),0,1);cx.drawImage(snap,0,0,W,H);cx.globalAlpha=1}}requestAnimationFrame(frame)}
